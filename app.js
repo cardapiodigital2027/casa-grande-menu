@@ -4,11 +4,13 @@
   const labels = {casa:'A cozinha da casa',regional:'Cozinha regional',pizzas:'Pizzas',hamburgueres:'Hambúrgueres',oriental:'Cozinha oriental',sobremesas:'Sobremesas',natal:'Ceia de Natal'};
   const storageKey = 'casagrande-menu-favorites-v1';
   const knownIds = new Set(items.map(item => item.id));
+  const highlightIds = new Set(['tabua','pizza','hamburguer','sushi','pudim','pizza-chocolate']);
   let saved = [];
   try { const value = JSON.parse(localStorage.getItem(storageKey) || '[]'); if (Array.isArray(value)) saved = value.filter(id => knownIds.has(id)); } catch { /* Browsing stays available when storage is blocked. */ }
   const favorites = new Set(saved);
   const state = {category:'casa',query:'',favoritesOnly:false};
   const grid = document.querySelector('#menu-grid');
+  const highlightGrid = document.querySelector('#highlights-grid');
   const search = document.querySelector('#search-input');
   const clearSearch = document.querySelector('#clear-search');
   const dishDialog = document.querySelector('#dish-dialog');
@@ -61,6 +63,20 @@
     image.addEventListener('error',() => { finish(); shell.classList.add('is-error'); image.hidden = true; const note=document.createElement('span');note.textContent='Foto indisponível';shell.append(note); },{once:true});
     if (image.complete && image.naturalWidth) finish();
   }
+  function renderHighlights() {
+    const featured = items.filter(item => highlightIds.has(item.id));
+    highlightGrid.innerHTML = featured.map((item,index) => `<article class="highlight-card" style="animation-delay:${index*50}ms">
+      <button class="highlight-open" type="button" data-open="${item.id}" aria-label="Ver detalhes de ${escape(item.name)}">
+        <div class="highlight-photo"><img src="assets/${item.image}-small.webp" width="520" height="390" alt="${escape(item.alt)}" loading="${index<2?'eager':'lazy'}" decoding="async"></div>
+        <span class="highlight-name">${escape(item.name)}</span><span class="highlight-category">${escape(item.group)}</span>
+      </button><button class="card-save highlight-save" type="button" data-save="${item.id}" aria-pressed="false">${icon('heart')}</button>
+    </article>`).join('');
+    highlightGrid.querySelectorAll('img').forEach(bindHighlightImage);
+  }
+  function bindHighlightImage(image) {
+    const shell = image.closest('.highlight-photo');
+    image.addEventListener('error',() => { shell.classList.add('is-error'); image.hidden = true; },{once:true});
+  }
   function render() {
     const query = normalize(state.query.trim());
     const visible = items.filter(item => {
@@ -76,8 +92,8 @@
     grid.classList.toggle('natal-grid',visible.length > 0 && visible.every(item => !item.image));
     grid.innerHTML = visible.map((item,index) => `<article class="menu-card ${item.image ? '' : 'text-card'}" style="animation-delay:${Math.min(index,5)*45}ms">
       <button type="button" class="card-open" data-open="${item.id}" aria-label="Ver detalhes de ${escape(item.name)}">
+        <div class="card-copy"><span class="card-category">${escape(item.group)}</span><h3 class="card-name">${escape(item.name)}</h3>${item.description ? `<p>${escape(item.description)}</p>` : ''}${item.price != null ? `<span class="card-price">${escape(item.price)}</span>` : ''}</div>
         ${item.image ? `<div class="card-photo is-loading"><img src="assets/${item.image}-small.webp" data-image="${item.image}" width="520" height="390" alt="${escape(item.alt)}" loading="lazy" decoding="async"></div>` : ''}
-        <div class="card-copy"><span class="card-category">${escape(item.group)}</span><h3 class="card-name">${escape(item.name)}</h3>${item.description ? `<p>${escape(item.description)}</p>` : ''}</div>
       </button><button class="card-save" type="button" data-save="${item.id}" aria-pressed="false">${icon('heart')}</button>
     </article>`).join('');
     grid.querySelectorAll('img').forEach(bindImage);
@@ -116,11 +132,13 @@
   document.querySelector('#favorites-toggle').addEventListener('click',() => state.favoritesOnly ? chooseCategory('casa',true) : showFavorites());
   document.querySelector('[data-bottom="favorites"]').addEventListener('click',showFavorites);
   document.querySelector('[data-bottom="menu"]').addEventListener('click',() => chooseCategory('casa',true));
-  grid.addEventListener('click',event => {
+  function handleCardAction(event) {
     const save = event.target.closest('[data-save]'), open = event.target.closest('[data-open]');
     if (save) toggleFavorite(save.dataset.save);
     else if (open) showDish(open.dataset.open,open);
-  });
+  }
+  grid.addEventListener('click',handleCardAction);
+  highlightGrid.addEventListener('click',handleCardAction);
   function openDialog(dialog,trigger) {
     previousFocus = trigger || document.activeElement;
     dialog.showModal(); document.body.classList.add('dialog-open'); dialog.scrollTop = 0;
@@ -174,6 +192,7 @@
     if (event.key !== storageKey) return;
     try { const value=JSON.parse(event.newValue || '[]');if(!Array.isArray(value))return;favorites.clear();value.filter(id=>knownIds.has(id)).forEach(id=>favorites.add(id));render(); } catch { /* Ignore malformed stored data. */ }
   });
+  renderHighlights();
   render();
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   if (!location.hash) window.scrollTo({top:0,left:0,behavior:'instant'});

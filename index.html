@@ -11,9 +11,10 @@
   <title>Cardápio · Casa Grande Prime</title>
   <link rel="icon" href="assets/logo.webp" type="image/webp">
   <link rel="preload" as="image" href="assets/tabua-small.webp">
-  <link rel="stylesheet" href="styles.css?v=1">
+  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="reference-layout.css?v=2">
   <script src="menu-data.js?v=1" defer></script>
-  <script src="app.js?v=1" defer></script>
+  <script src="app.js?v=2" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#cardapio">Pular para o cardápio</a>
@@ -38,16 +39,19 @@
   <div class="demo-note">DEMONSTRAÇÃO <span>Uma proposta de cardápio para o Casa Grande</span></div>
   <header class="header">
     <a class="brand" href="#inicio" aria-label="Casa Grande Prime, início"><img src="assets/logo.webp" width="52" height="52" alt=""><span>Casa Grande<small>PRIME · CARDÁPIO DIGITAL</small></span></a>
-    <div class="header-actions"><button class="icon-button" id="share-menu" aria-label="Compartilhar cardápio"><svg><use href="#share"/></svg></button><button class="header-info" data-info><svg><use href="#info"/></svg><span>Sobre a casa</span></button></div>
+    <label class="search-field header-search"><svg><use href="#search"/></svg><span class="sr-only">Buscar um prato</span><input type="search" id="search-input" placeholder="Encontre um prato" autocomplete="off" maxlength="100"><button type="button" id="clear-search" aria-label="Limpar busca" hidden><svg><use href="#close"/></svg></button></label>
+    <div class="header-actions"><button class="favorites-toggle" id="favorites-toggle" aria-pressed="false"><svg><use href="#heart"/></svg><span>Favoritos</span><span class="favorite-count">0</span></button><button class="icon-button" id="share-menu" aria-label="Compartilhar cardápio"><svg><use href="#share"/></svg></button><button class="header-info" data-info aria-label="Horários e localização"><svg><use href="#info"/></svg><span>Sobre a casa</span></button></div>
   </header>
   <main id="inicio">
     <section class="intro container" aria-labelledby="intro-title">
-      <div class="intro-copy"><p class="eyebrow">CASA GRANDE PRIME · SÃO JOSÉ DO EGITO</p><h1 id="intro-title">Cardápio<br>digital.</h1><p>Explore os pratos, pizzas, hambúrgueres, sushi e sobremesas do Casa Grande.</p><a class="button" href="#cardapio"><svg><use href="#fork"/></svg>Explorar o cardápio</a><p class="intro-note">Almoço e jantar · De terça a domingo</p></div>
-      <div class="intro-photos"><img class="intro-main" src="assets/tabua-small.webp" width="520" height="482" fetchpriority="high" alt="Carne, queijo grelhado e mandioca servidos em uma tábua"><button class="intro-extra" data-hero-category="oriental" aria-label="Explorar a cozinha oriental"><img src="assets/sushi-small.webp" width="520" height="650" alt="Seleção de sushi" loading="lazy"><span>Cozinha oriental<svg><use href="#sushi"/></svg></span></button></div>
+      <div class="intro-copy"><p class="eyebrow">CASA GRANDE PRIME · SÃO JOSÉ DO EGITO</p><h1 id="intro-title">Cardápio digital</h1><p>Explore os sabores da casa e encontre seu próximo prato.</p><a class="button" href="#cardapio"><svg><use href="#fork"/></svg>Ver todas as categorias</a><p class="intro-note">Almoço e jantar · De terça a domingo</p></div>
+    </section>
+    <section class="highlights container" aria-labelledby="highlights-title">
+      <div class="highlights-heading"><div><p class="eyebrow">UMA SELEÇÃO DA CASA</p><h2 id="highlights-title">Destaques</h2></div><button class="oriental-link" data-hero-category="oriental"><svg><use href="#sushi"/></svg>Ver cozinha oriental</button></div>
+      <div class="highlights-grid" id="highlights-grid" aria-label="Pratos em destaque"></div>
     </section>
     <section id="cardapio" aria-labelledby="menu-title">
       <div class="menu-tools">
-        <div class="container search-line"><label class="search-field"><svg><use href="#search"/></svg><span class="sr-only">Buscar um prato</span><input type="search" id="search-input" placeholder="O que você quer saborear?" autocomplete="off" maxlength="100"><button type="button" id="clear-search" aria-label="Limpar busca" hidden><svg><use href="#close"/></svg></button></label><button class="favorites-toggle" id="favorites-toggle" aria-pressed="false"><svg><use href="#heart"/></svg><span>Meus favoritos</span><span class="favorite-count">0</span></button></div>
         <div class="container category-wrap"><div class="categories" role="group" aria-label="Categorias do cardápio">
           <button class="category active" data-category="casa" aria-pressed="true"><svg><use href="#fork"/></svg>Da casa</button>
           <button class="category" data-category="regional" aria-pressed="false"><svg><use href="#bowl"/></svg>Regional</button>
